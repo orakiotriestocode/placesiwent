@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MESH Offline HTML Download</title><style>
+body{min-height:100vh;margin:0;display:grid;place-items:center;background:#091923;color:#e7f3f1;font:15px system-ui,Segoe UI,sans-serif}
+main{width:min(440px,90vw);border:1px solid #37625a;background:#142b32;border-radius:14px;padding:28px;text-align:center}
+button{background:#238268;color:white;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;font:600 14px inherit}
+p{line-height:1.55;color:#bdd2d0}
+</style></head><body><main><h2>MESH Offline Download</h2><p id="status">Preparing your HTML file…</p><button id="download" type="button">Download HTML file</button></main>
+<script>
+const allowed=new Set(['MESH_dev_v1.46.5_offline.html']);
+const name=new URLSearchParams(location.search).get('file')||'MESH_dev_v1.46.5_offline.html';
+const button=document.getElementById('download'),status=document.getElementById('status');
+async function download(){
+ if(!allowed.has(name)){status.textContent='Unknown release file.';return}
+ button.disabled=true;status.textContent='Downloading '+name+'…';
+ try{
+  const response=await fetch('./'+encodeURIComponent(name),{cache:'no-store'});
+  if(!response.ok)throw Error('Release file unavailable ('+response.status+')');
+  const content=await response.blob();
+  if(!content.size)throw Error('Release file is empty');
+  const objectUrl=URL.createObjectURL(new Blob([content],{type:'application/octet-stream'}));
+  const a=document.createElement('a');a.href=objectUrl;a.download=name;a.style.display='none';document.body.append(a);a.click();a.remove();
+  status.textContent='Download started. Check your Downloads folder.';
+  setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
+ }catch(e){status.textContent='Could not download: '+e.message}
+ finally{button.disabled=false}
+}
+button.addEventListener('click',download);
+download();
+</script></body></html>
