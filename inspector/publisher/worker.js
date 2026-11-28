@@ -84,7 +84,7 @@ function validate(doc,environment='live'){
  if(!doc||!Array.isArray(doc.people)||!Array.isArray(doc.types)||doc.people.length<1||doc.people.length>500||doc.types.length>80)throw Error('Invalid organization data');
  const ids=new Set(),names=new Set(),kinds=new Set();
  const str=(v,max=1024)=>{if(v===undefined||v===null)return '';if(typeof v!=='string'||v.length>max)throw Error('Invalid text field');return v};
- const columns=['id','name','role','pillar','region','country','product','productOwners','worksWith','groups','allGroups','manager','functionalManager','hierarchyLevel','type','startDate','endDate'];
+ const columns=['id','name','role','pillar','region','country','legalEntityCode','sfId','product','productOwners','worksWith','groups','allGroups','manager','functionalManager','hierarchyLevel','type','startDate','endDate'];
  const rawGroups=Array.isArray(doc.groups)?doc.groups:['MESH','IT'];
  const groupNames=rawGroups.map(g=>str(g,60).trim());
  if(!groupNames.length||groupNames.length>30||groupNames.some(g=>!g||g.includes(','))||new Set(groupNames.map(g=>g.toLowerCase())).size!==groupNames.length)throw Error('Invalid group catalogue');
@@ -94,6 +94,8 @@ function validate(doc,environment='live'){
   const simon=String(p.id)==='p0'&&String(p.name||'').trim().toLowerCase()==='simon hopkins';
   if(p.groups===undefined)o.groups=simon?'MESH, IT':'MESH';
   if(p.allGroups===undefined)o.allGroups=simon?'true':'false';
+  if(o.legalEntityCode.length>40||o.sfId.length>100)throw Error('Identifier too long for '+o.name);
+  o.legalEntityCode=o.legalEntityCode.trim().toUpperCase();o.sfId=o.sfId.trim();
   if(!['true','false'].includes(o.allGroups))throw Error('Invalid all-groups flag for '+o.name);
   const memberList=o.groups.split(',').map(g=>g.trim()).filter(Boolean);
   if(new Set(memberList).size!==memberList.length||memberList.some(g=>!groupNames.includes(g)))throw Error('Invalid group membership for '+o.name);
