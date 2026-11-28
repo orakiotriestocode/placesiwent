@@ -7,7 +7,7 @@ button{background:#238268;color:white;border:0;border-radius:8px;padding:12px 20
 p{line-height:1.55;color:#bdd2d0}
 </style></head><body><main><h2>MESH Offline Download</h2><p id="status">Preparing your HTML file…</p><button id="download" type="button">Download HTML file</button></main>
 <script>
-const allowed=new Set(['MESH_dev_v1.46.5_offline.html','MESH_dev_v1.47.0_offline.html','MESH_dev_v1.47.1_offline.html']);
+const allowed=new Set(['MESH_dev_v1.46.5_offline.html','MESH_dev_v1.47.0_offline.html','MESH_dev_v1.47.1_offline.html','MESH_dev_v1.47.2_offline.html']);
 const name=new URLSearchParams(location.search).get('file')||'MESH_dev_v1.46.5_offline.html';
 const button=document.getElementById('download'),status=document.getElementById('status');
 async function download(){
