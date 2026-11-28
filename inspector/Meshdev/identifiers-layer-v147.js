@@ -15,6 +15,9 @@ export function applyIdentifiersLayer(html){
        "p.product,p.productOwners,p.legalEntityCode,p.sfId,p.worksWith,worksWithPeople(p)");
  patch("if(v.country){const code=countryCode(v.country);if(code)v.country=code}if(!v.name)return;",
        "if(v.country){const code=countryCode(v.country);if(code)v.country=code}if(v.legalEntityCode)v.legalEntityCode=v.legalEntityCode.toUpperCase();if(!v.name)return;");
- patch('data-version="1.46.5"','data-version="1.47.0"');
+ patch("let dataLoadState='loading';","let dataLoadState='loading';\nlet syncedHrFields=0;\nfunction fillPublishedHrFields(localRows,publishedRows){\n // Preserve all local personnel edits; only fill empty HR identifiers from published records.\n const publishedById=new Map(publishedRows.map(p=>[String(p.id),p]));\n const publishedByName=new Map(publishedRows.map(p=>[String(p.name||'').trim().toLocaleLowerCase(),p]));\n let filled=0;\n for(const person of localRows){\n  const normalizedName=String(person.name||'').trim().toLocaleLowerCase();\n  const candidate=publishedById.get(String(person.id));\n  const published=candidate&&String(candidate.name||'').trim().toLocaleLowerCase()===normalizedName?candidate:publishedByName.get(normalizedName);\n  if(!published)continue;\n  for(const field of ['country','legalEntityCode','sfId']){\n   if(String(person[field]||'').trim()||!String(published[field]||'').trim())continue;\n   person[field]=published[field];\n   filled++;\n  }\n }\n syncedHrFields=filled;\n return filled;\n}");
+ patch("people=normalizeImport(local);\n    const savedTypes=","people=normalizeImport(local);\n    if(fillPublishedHrFields(people,publishedPeople))localStorage.setItem(storage,JSON.stringify(people));\n    const savedTypes=");
+ patch("box.append(text);\n if(dataLoadState==='ready'&&unpublishedDraft){","if(syncedHrFields)text.textContent+=' · Filled '+syncedHrFields+' missing country/entity/SF values from published data.';\n box.append(text);\n if(dataLoadState==='ready'&&unpublishedDraft){");
+ patch('data-version="1.46.5"','data-version="1.47.2"');
  return s;
 }
