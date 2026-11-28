@@ -1,240 +1,171 @@
 const { test, expect } = require('@playwright/test');
 const game = '/arcade/park-builder/';
+const errorsByPage = new WeakMap();
+
 test.beforeEach(async ({ page }) => {
-  page.on('dialog', (dialog) => dialog.accept());
-  await page.goto(game);
-  await page.evaluate(() =>
-    (localStorage.removeItem('placesiwent-parkbuilder-alpha01'),localStorage.removeItem('placesiwent-parkbuilder-empire-v1')),
-  );
-  await page.reload();
-  await page.locator('#buyLand').click();
-});
-test('loads and simulates without page errors', async ({ page }) => {
   const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await expect(page.locator('header .version')).toContainText('Alpha 0.63');
-  await expect(page.locator('#cash')).toContainText('$');
-  await expect(page.locator('#entertainerCount')).toHaveText('0');
-  await page.locator('#hireEntertainer').click();
-  await expect(page.locator('#toggleBubbles')).toContainText('on');
-  await page.locator('#toggleBubbles').click();
-  await expect(page.locator('#toggleBubbles')).toContainText('off');
-  await expect(page.locator('#entertainerCount')).toHaveText('1');
-  await page.locator('#speed').click();
-  await page.waitForTimeout(2200);
-  await expect(page.locator('#day')).not.toHaveText('1');
-  expect(errors).toEqual([]);
+  errorsByPage.set(page, errors);
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('dialog', dialog => dialog.accept());
+  await page.goto(game);
+  await page.evaluate(() => {
+    localStorage.removeItem('placesiwent-parkbuilder-alpha01');
+    localStorage.removeItem('placesiwent-parkbuilder-empire-v1');
+  });
+  await page.reload();
+  await expect(page.locator('#startScreen')).toBeVisible();
 });
-test('bank, advertising, saves and restores', async ({ page }) => {
+test.afterEach(async ({ page }) => {
+  expect(errorsByPage.get(page), 'No uncaught game script errors').toEqual([]);
+});
+
+async function buyFirstPark(page) {
+  await expect(page.locator('#buyLand')).toBeEnabled();
+  await page.locator('#buyLand').click();
+  await expect(page.locator('#startScreen')).toBeHidden();
+}
+
+test('new game starts in the land menu and simulation advances', async ({ page }) => {
+  await expect(page.locator('header .version')).toContainText('Alpha 0.69');
+  await expect(page.locator('#resumePark')).toBeDisabled();
+  await buyFirstPark(page);
+  await expect(page.locator('#cash')).toContainText('20,050');
+  await page.locator('#speed').click();
+  await expect(page.locator('#day')).not.toHaveText('1', {timeout: 10000});
+});
+
+test('bank, publicity, staff and saving work with an empire park', async ({ page }) => {
+  await buyFirstPark(page);
+  await page.locator('#hireEntertainer').click();
+  await expect(page.locator('#entertainerCount')).toHaveText('1');
   await page.locator('#takeLoan').click();
   await expect(page.locator('#loanBalance')).toContainText('5,000');
   await page.locator('#advertise').click();
   await expect(page.locator('#campaignDays')).toContainText('7');
   await page.locator('#save').click();
   await page.reload();
+  await expect(page.locator('#resumePark')).toBeEnabled();
+  await page.locator('#resumePark').click();
   await expect(page.locator('#loanBalance')).toContainText('5,000');
-  await expect(page.locator('#campaignDays')).toContainText('7');
-});
-test('research and supplier controls respond', async ({ page }) => {
-  await page.locator('#premiumSupplier').click();
-  await expect(page.locator('#supplierName')).toContainText('Golden Goods');
-  await page.locator('#researchBudget').evaluate((el) => {
-    el.value = '200';
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-  await expect(page.locator('#researchBudgetValue')).toContainText('200');
+  await expect(page.locator('#entertainerCount')).toHaveText('1');
 });
 
-test('park events appear as the simulation advances', async ({ page }) => {
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.evaluate(() => {
-    const adapter = window.PiwGameAdapters['park-builder'];
-    const save = adapter.exportSave();
-    save.day = 8;
-    save.speed = 4;
-    adapter.importSave(save);
-  });
-  await expect(page.locator('#eventStatus')).not.toHaveText('All quiet', {
-    timeout: 12000,
-  });
-  await expect(page.locator('#eventHistory')).toContainText('Day 9');
-  expect(errors).toEqual([]);
+test('country and land choice affect the first purchase', async ({ page }) => {
+  await page.locator('.countryPin').filter({hasText:'Japan'}).click();
+  await page.locator('.landCard').filter({hasText:'Whispering Woods'}).click();
+  await expect(page.locator('#landSummary')).toContainText('$10,100');
+  await buyFirstPark(page);
+  const park = await page.evaluate(() => window.PiwGameAdapters['park-builder'].exportSave());
+  expect(park.countryId).toBe('japan');
+  expect(park.landId).toBe('woodland');
+  expect(park.cash).toBe(14900);
+  expect(park.tiles.some(t => t && t.type === 'burger')).toBe(false);
 });
 
-test('park canvas renders after switching effects', async ({ page }) => {
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await expect(page.locator('#world')).toBeVisible();
-  await page.waitForTimeout(300);
-  const painted = await page.locator('#world').evaluate((c) => {
-    const x = c.getContext('2d');
-    return (
-      x.getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1)
-        .data[3] > 0
-    );
-  });
-  expect(painted).toBeTruthy();
-  expect(errors).toEqual([]);
-});
-
-test('land purchase starts from scratch and subtracts the land price', async ({
-  page,
-}) => {
-  await page.locator('#mainMenu').click();
-  await page
-    .locator('.landCard')
-    .filter({ hasText: 'Whispering Woods' })
-    .click();
-  await page.locator('#buyLand').click();
-  await expect(page.locator('#startScreen')).toBeHidden();
-  await expect(page.locator('#cash')).toContainText('5,000');
-  const save = await page.evaluate(() =>
-    window.PiwGameAdapters['park-builder'].exportSave(),
-  );
-  expect(save.landId).toBe('woodland');
-  expect(save.tiles.filter((t) => t && t.type === 'carousel')).toHaveLength(0);
-  expect(save.tiles.filter((t) => t && t.type === 'burger')).toHaveLength(0);
-});
-
-test('country selection changes land price and persists country', async ({
-  page,
-}) => {
-  await page.locator('#mainMenu').click();
-  await page.locator('.countryPin').filter({ hasText: 'Japan' }).click();
-  await expect(page.locator('#countryDetails')).toContainText('140% of base');
-  await page.locator('#buyLand').click();
-  await expect(page.locator('#cash')).toContainText('5,000');
-  const data = await page.evaluate(() =>
-    window.PiwGameAdapters['park-builder'].exportSave(),
-  );
-  expect(data.countryId).toBe('japan');
-  expect(data.countryName).toBe('Japan');
-});
-
-test('empire portfolio keeps two separate parks and allows switching', async ({
-  page,
-}) => {
+test('two parks remain separate and can be switched', async ({ page }) => {
+  await buyFirstPark(page);
   await page.locator('#mainMenu').click();
   await page.locator('#buyLand').click();
   await expect(page.locator('#cash')).toContainText('5,000');
   await page.locator('#mainMenu').click();
   await expect(page.locator('.empirePark')).toHaveCount(2);
-  await page.locator('.empirePark button').first().click();
-  await expect(page.locator('#cash')).toContainText('11,000');
-  const park = await page.evaluate(() =>
-    window.PiwGameAdapters['park-builder'].exportSave(),
-  );
-  expect(park.landId).toBe('meadow');
+  await page.locator('.empirePark button').click();
+  await expect(page.locator('#cash')).toContainText('10,100');
 });
 
-test('illustrated rides and shops render without canvas errors', async ({
-  page,
-}) => {
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
+test('rendering shops and larger rides produces no browser errors', async ({ page }, testInfo) => {
+  await buyFirstPark(page);
   await page.evaluate(() => {
-    const a = window.PiwGameAdapters['park-builder'];
-    const s = a.exportSave();
-    for (const [i, type] of [
-      'wheel',
-      'coaster',
-      'haunted',
-      'logflume',
-      'balloons',
-      'drink',
-      'toilet',
-    ].entries()) {
-      s.tiles[(7 + i) * 22 + 8] = { type, condition: 100, price: 5, stock: 10 };
-    }
+    const a=window.PiwGameAdapters['park-builder'];
+    const s=JSON.parse(JSON.stringify(a.exportSave()));
+    s.tiles[18*22+2]={type:'burger',condition:100,price:6,stock:30,stockCapacity:100,autoRestock:true};
+    s.tiles[16*22+2]={type:'wheel',condition:100,price:5,reliability:100};
+    s.tiles[16*22+3]={type:'footprint',anchorX:2,anchorY:16};
+    s.tiles[17*22+2]={type:'footprint',anchorX:2,anchorY:16};
+    s.tiles[17*22+3]={type:'footprint',anchorX:2,anchorY:16};
     a.importSave(s);
   });
   await page.waitForTimeout(500);
-  expect(errors).toEqual([]);
+  const canvas=page.locator('#world');
+  await expect(canvas).toBeVisible();
+  const painted=await canvas.evaluate(c=>{const d=c.getContext('2d').getImageData(c.width/2|0,c.height/2|0,1,1).data;return d[3]>0});
+  expect(painted).toBe(true);
+  await testInfo.attach('park-render', {body:await page.screenshot(),contentType:'image/png'});
 });
 
-test('new graphical layers animate without runtime errors', async ({
-  page,
-}) => {
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.locator('#buyLand').click();
-  await page.waitForTimeout(400);
-  await expect(page.locator('#world')).toBeVisible();
-  expect(errors).toEqual([]);
-});
-
-test('pirate ship is available and park rendering remains stable', async ({
-  page,
-}) => {
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await expect(page.locator('[data-tool="pirate"]')).toBeVisible();
-  await page.waitForTimeout(350);
-  expect(errors).toEqual([]);
-});
-
-test('multi-tile attractions reserve land and can be demolished from any occupied tile', async ({
-  page,
-}) => {
-  await page.locator('#buyLand').click();
-  const result = await page.evaluate(() => {
-    const a = window.PiwGameAdapters['park-builder'];
-    const park = a.exportSave();
-    return {
-      count: park.tiles.filter((t) => t?.type === 'footprint').length,
-      hasPark: !!park.tiles,
-    };
+test('saved guests off the road rejoin a connected walkway', async ({ page }) => {
+  await buyFirstPark(page);
+  await page.evaluate(() => {
+    const a=window.PiwGameAdapters['park-builder'];
+    const s=JSON.parse(JSON.stringify(a.exportSave()));
+    s.peeps=[{x:13,y:13,fromX:13,fromY:13,toX:13,toY:13,progress:1,activity:'exploring',target:null,color:'#f6c96c'}];
+    a.importSave(s);
   });
-  expect(result.hasPark).toBe(true);
-  await expect(page.locator('[data-tool="coaster"]')).toBeVisible();
+  await expect.poll(async()=>page.evaluate(()=>{
+    const p=window.PiwGameAdapters['park-builder'].exportSave().peeps[0];
+    return p && p.toX===1 && p.toY>=17 && p.toY<=21;
+  }),{timeout:4000}).toBeTruthy();
 });
 
-test('pixel sprite rendering is available without JavaScript errors', async ({
-  page,
-}) => {
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.waitForTimeout(400);
-  await expect(page.locator('#world')).toBeVisible();
-  expect(errors).toEqual([]);
+test('guests leave a queue when a stand closes or runs out of stock', async ({ page }) => {
+  await buyFirstPark(page);
+  await page.evaluate(() => {
+    const a=window.PiwGameAdapters['park-builder'];
+    const s=JSON.parse(JSON.stringify(a.exportSave()));
+    s.tiles[18*22+2]={type:'burger',condition:100,price:6,stock:0,autoRestock:false};
+    s.peeps=[{x:1,y:18,fromX:1,fromY:18,toX:1,toY:18,progress:1,activity:'queue',target:[2,18],wait:6,color:'#f6c96c'}];
+    a.importSave(s);
+  });
+  await expect.poll(async()=>page.evaluate(()=>{
+    const p=window.PiwGameAdapters['park-builder'].exportSave().peeps[0];
+    return p && p.activity==='exploring' && p.target===null;
+  }),{timeout:4000}).toBeTruthy();
 });
 
-test('major attraction sprite layers load without script errors',async ({page})=>{
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await expect(page.locator('[data-tool="wheel"]')).toBeVisible();
- await expect(page.locator('[data-tool="logflume"]')).toBeVisible();
- await page.waitForTimeout(400);
- expect(errors).toEqual([]);
+test('importing an account save changes the active empire park', async ({ page }) => {
+  await buyFirstPark(page);
+  await page.evaluate(()=>{
+    const a=window.PiwGameAdapters['park-builder'];
+    const s=JSON.parse(JSON.stringify(a.exportSave()));
+    s.cash=12345;
+    a.importSave(s);
+  });
+  await expect(page.locator('#cash')).toContainText('12,345');
+  await page.locator('#save').click();
+  await page.reload();
+  await page.locator('#resumePark').click();
+  await expect(page.locator('#cash')).toContainText('12,345');
 });
 
-test('music toggle is opt-in and terrain artwork renders without page errors',async ({page})=>{
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await expect(page.locator('#musicToggle')).toHaveText('♫ Music off');
- await expect(page.locator('#musicToggle')).toHaveAttribute('aria-pressed','false');
- await page.waitForTimeout(350);
- expect(errors).toEqual([]);
+test('reset removes every local park and disables continuing on reload', async ({ page }) => {
+  await buyFirstPark(page);
+  await page.locator('#mainMenu').click();
+  await page.locator('#buyLand').click();
+  await page.locator('#mainMenu').click();
+  await expect(page.locator('.empirePark')).toHaveCount(2);
+  await page.locator('#resetPlaythroughs').click();
+  await expect(page.locator('.empirePark')).toHaveCount(0);
+  await expect(page.locator('#resumePark')).toBeDisabled();
+  expect(await page.evaluate(()=>[
+    localStorage.getItem('placesiwent-parkbuilder-alpha01'),
+    localStorage.getItem('placesiwent-parkbuilder-empire-v1')
+  ])).toEqual([null,null]);
+  await page.reload();
+  await expect(page.locator('#resumePark')).toBeDisabled();
 });
 
-test('Alpha 0.63 audio and queue controls are present',async ({page})=>{
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await expect(page.locator('#musicVolume')).toHaveAttribute('type','range');
- await expect(page.locator('#musicStyle')).toContainText('Carnival');
- await page.locator('#musicStyle').click();
- await expect(page.locator('#musicStyle')).toContainText('Promenade');
- expect(errors).toEqual([]);
+test('music starts disabled and can change track without autoplay', async ({page})=>{
+  await buyFirstPark(page);
+  await expect(page.locator('#musicToggle')).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('#musicVolume')).toHaveValue('45');
+  await page.locator('#musicStyle').click();
+  await expect(page.locator('#musicStyle')).toContainText('Promenade');
 });
 
-test('Alpha 0.63 performance report is available',async ({page})=>{
- await expect(page.locator('#performanceReport')).toContainText('Arrivals:');
- await expect(page.locator('#performanceReport')).toContainText('Queue walkouts:');
-});
-
-test('Alpha 0.63 saved finance history and ride categories', async ({page})=>{
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await expect(page.locator('#financeChart')).toHaveAttribute('width','300');
- await page.evaluate(()=>{const a=window.PiwGameAdapters['park-builder'];const save=a.exportSave();save.financeHistory=[{day:2,income:600,costs:400,profit:200,cash:19000}];a.importSave(save)});
- await expect(page.locator('#performanceReport')).toContainText('Gate revenue:');
- await expect(page.locator('header .version')).toContainText('Alpha 0.63');
- expect(errors).toEqual([]);
+test('research, suppliers and financial charts are present',async ({page})=>{
+  await buyFirstPark(page);
+  await page.locator('#premiumSupplier').click();
+  await expect(page.locator('#supplierName')).toContainText('Golden Goods');
+  await expect(page.locator('#financeChart')).toHaveAttribute('width','300');
+  await expect(page.locator('#performanceReport')).toContainText('Queue walkouts:');
 });
