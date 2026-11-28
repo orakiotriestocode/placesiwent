@@ -38,7 +38,8 @@ document.getElementById('unlock').addEventListener('submit',async e=>{
   // Add person identifiers as regular persisted fields after Country.
   const identifiersModule=await import('/inspector/Meshdev/identifiers-layer-v147.js?v=1.47.0');
   markup=identifiersModule.applyIdentifiersLayer(markup);
-  markup=markup.replace(/data-build-utc="[^"]+"/,'data-build-utc="2026-11-28T23:07:45.555Z"');
+  markup=markup.replace('data-version="1.47.0"','data-version="1.47.1"');
+  markup=markup.replace(/data-build-utc="[^"]+"/,'data-build-utc="2026-11-28T23:15:57.018Z"');
   // The password-derived key is kept in memory only after successful unlock.
   // Offline exports re-encrypt their embedded dataset with the same key.
   window.__MESH_UNLOCKED_SOURCE__=markup;
