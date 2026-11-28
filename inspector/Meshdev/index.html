@@ -26,6 +26,15 @@ document.getElementById('unlock').addEventListener('submit',async e=>{
   // Apply post-decryption group UI/data migrations without exposing chart data.
   const groupModule=await import('/inspector/Meshdev/group-layer-v145.js?v=1.45.2');
   markup=groupModule.applyGroupLayer(markup);
+  const pillarModule=await import('/inspector/Meshdev/pillar-layer-v146.js?v=1.46.1');
+  markup=pillarModule.applyPillarLayer(markup);
+  const offlineModule=await import('/inspector/Meshdev/offline-layer-v146.js?v=1.46.1');
+  markup=offlineModule.applyOfflineLayer(markup);
+  // The password-derived key is kept in memory only after successful unlock.
+  // Offline exports re-encrypt their embedded dataset with the same key.
+  window.__MESH_UNLOCKED_SOURCE__=markup;
+  window.__MESH_OFFLINE_KEY__=key;
+  window.__MESH_OFFLINE_SALT__=ATLAS_SALT;
   document.open();document.write(markup);document.close();
  }catch(err){msg.textContent='Invalid access code, or the encrypted document could not be opened.';b.disabled=false;}
 });
