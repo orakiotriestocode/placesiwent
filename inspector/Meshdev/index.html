@@ -28,7 +28,7 @@ document.getElementById('unlock').addEventListener('submit',async e=>{
   markup=groupModule.applyGroupLayer(markup);
   const pillarModule=await import('/inspector/Meshdev/pillar-layer-v146.js?v=1.46.3');
   markup=pillarModule.applyPillarLayer(markup);
-  const offlineModule=await import('/inspector/Meshdev/offline-layer-v146.js?v=1.46.3');
+  const offlineModule=await import('/inspector/Meshdev/offline-layer-v146.js?v=1.46.4');
   markup=offlineModule.applyOfflineLayer(markup);
   // The password-derived key is kept in memory only after successful unlock.
   // Offline exports re-encrypt their embedded dataset with the same key.
