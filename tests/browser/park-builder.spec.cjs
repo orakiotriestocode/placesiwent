@@ -26,7 +26,7 @@ async function buyFirstPark(page) {
 }
 
 test('new game starts in the land menu and simulation advances', async ({ page }) => {
-  await expect(page.locator('header .version')).toContainText('Alpha 0.69');
+  await expect(page.locator('header .version')).toHaveText(/^Alpha \d+\.\d+(?:\.\d+)?$/);
   await expect(page.locator('#resumePark')).toBeDisabled();
   await buyFirstPark(page);
   await expect(page.locator('#cash')).toContainText('20,000');

@@ -1,4 +1,4 @@
-name: Publish website (fast) + optional quality checks
+name: Validate and publish website
 on:
   push:
     branches: [main]
@@ -11,13 +11,10 @@ permissions:
 
 concurrency:
   group: pages-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  # Detailed browser, accessibility, visual and Lighthouse checks are useful,
-  # but a hobby site should not wait for them on every main-branch release.
   quality:
-    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.64.1-noble
@@ -30,15 +27,13 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npm run check
-      - name: Functional and accessibility tests
-        run: npm test -- --grep-invert @visual
-      - name: Visual regression report (informational)
-        continue-on-error: true
-        run: npm test -- --grep @visual --project chromium
-      - name: Lighthouse performance budgets
-        continue-on-error: true
-        run: npm run test:performance
+      - run: npm run check:syntax
+      - run: npm run test:weather
+      - run: npm run build:account
+      - name: Start test server and run browser tests
+        run: |
+          node tests/serve.cjs > /tmp/site-test.log 2>&1 &
+          npx playwright test --config=playwright.config.cjs
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:
@@ -51,6 +46,7 @@ jobs:
           retention-days: 7
 
   package:
+    needs: quality
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
