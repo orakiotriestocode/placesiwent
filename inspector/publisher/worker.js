@@ -131,7 +131,25 @@ function validate(doc,environment='live'){
   const owners=String(p.productOwners||'').split(',').map(x=>x.trim()).filter(Boolean);
   if(owners.some(n=>!assigned.includes(n)))throw Error('Product owner must also be assigned: '+p.name);
  }
- return {format:'mesh-published-v3',environment,people,types,products,groups:groupNames};
+ const defaults=['Executive','Business Transformation','Engagement','Delivery','Assurance','Architecture','Data & AI','Product','Engineering'];
+ const rawPillars=Array.isArray(doc.pillars)?doc.pillars:[...new Set([...defaults,...people.map(p=>p.pillar).filter(Boolean)])].map(name=>({name,groups:name==='Executive'?['MESH','IT'].filter(g=>groupNames.includes(g)):[groupNames.includes('MESH')?'MESH':groupNames[0]]}));
+ if(rawPillars.length>100)throw Error('Too many pillars');
+ const seenPillars=new Set();
+ const pillars=rawPillars.map(entry=>{
+  if(!entry||typeof entry!=='object')throw Error('Invalid pillar');
+  const name=str(entry.name,90).trim(),associations=Array.isArray(entry.groups)?entry.groups.map(g=>str(g,60).trim()):[];
+  if(!name||name.includes(',')||seenPillars.has(name.toLowerCase())||!associations.length||new Set(associations).size!==associations.length||associations.some(g=>!groupNames.includes(g)))throw Error('Invalid pillar/group association: '+name);
+  seenPillars.add(name.toLowerCase());
+  return {name,groups:associations};
+ });
+ for(const person of people){
+  if(!person.pillar)continue;
+  const entry=pillars.find(p=>p.name===person.pillar);
+  if(!entry)throw Error('Unknown pillar for '+person.name);
+  const memberships=person.allGroups==='true'?groupNames:person.groups.split(',').map(g=>g.trim()).filter(Boolean);
+  if(!entry.groups.some(g=>memberships.includes(g)))throw Error('Pillar is not assigned to a group held by '+person.name);
+ }
+ return {format:'mesh-published-v4',environment,people,types,products,groups:groupNames,pillars};
 }
 function githubB64(text){const bytes=encode.encode(text);let output='';for(let i=0;i<bytes.length;i+=8192){output+=String.fromCharCode(...bytes.subarray(i,i+8192))}return btoa(output)}
 export default {
