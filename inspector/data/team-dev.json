@@ -1,5 +1,5 @@
 {
-  "format": "mesh-published-v3",
+  "format": "mesh-published-v4",
   "environment": "dev",
   "people": [
     {
@@ -1117,5 +1117,62 @@
   "groups": [
     "MESH",
     "IT"
+  ],
+  "pillars": [
+    {
+      "name": "Executive",
+      "groups": [
+        "MESH",
+        "IT"
+      ]
+    },
+    {
+      "name": "Business Transformation",
+      "groups": [
+        "MESH"
+      ]
+    },
+    {
+      "name": "Engagement",
+      "groups": [
+        "MESH"
+      ]
+    },
+    {
+      "name": "Delivery",
+      "groups": [
+        "MESH"
+      ]
+    },
+    {
+      "name": "Assurance",
+      "groups": [
+        "MESH"
+      ]
+    },
+    {
+      "name": "Architecture",
+      "groups": [
+        "MESH"
+      ]
+    },
+    {
+      "name": "Data & AI",
+      "groups": [
+        "MESH"
+      ]
+    },
+    {
+      "name": "Product",
+      "groups": [
+        "MESH"
+      ]
+    },
+    {
+      "name": "Engineering",
+      "groups": [
+        "MESH"
+      ]
+    }
   ]
 }
