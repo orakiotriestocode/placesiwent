@@ -22,7 +22,8 @@
       "groups": "MESH, IT",
       "allGroups": "true",
       "legalEntityCode": "GBR654",
-      "sfId": "100734"
+      "sfId": "100734",
+      "hireStatus": ""
     },
     {
       "id": "p1",
@@ -44,7 +45,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "BEL614",
-      "sfId": "271217"
+      "sfId": "271217",
+      "hireStatus": ""
     },
     {
       "id": "p2",
@@ -66,7 +68,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "ARE689",
-      "sfId": "260014"
+      "sfId": "260014",
+      "hireStatus": ""
     },
     {
       "id": "p3",
@@ -88,7 +91,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "F629",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p4",
@@ -110,7 +114,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "F879",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p5",
@@ -132,7 +137,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "F577",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p6",
@@ -154,7 +160,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "F614",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p7",
@@ -176,7 +183,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p8",
@@ -198,7 +206,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p9",
@@ -220,7 +229,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "F689",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p10",
@@ -242,7 +252,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p11",
@@ -264,7 +275,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p12",
@@ -286,7 +298,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "F879",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p13",
@@ -308,7 +321,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "NLD629",
-      "sfId": "270308"
+      "sfId": "270308",
+      "hireStatus": ""
     },
     {
       "id": "p14",
@@ -330,7 +344,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p15",
@@ -352,7 +367,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p16",
@@ -374,7 +390,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p17",
@@ -396,7 +413,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p18",
@@ -418,7 +436,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p19",
@@ -440,7 +459,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p20",
@@ -462,7 +482,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "NLD629",
-      "sfId": "270068"
+      "sfId": "270068",
+      "hireStatus": ""
     },
     {
       "id": "p21",
@@ -484,7 +505,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p22",
@@ -506,7 +528,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "BEL614",
-      "sfId": "271038"
+      "sfId": "271038",
+      "hireStatus": ""
     },
     {
       "id": "p23",
@@ -528,7 +551,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p24",
@@ -550,7 +574,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p25",
@@ -572,7 +597,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": "797125"
+      "sfId": "797125",
+      "hireStatus": ""
     },
     {
       "id": "p26",
@@ -594,7 +620,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p28",
@@ -616,7 +643,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p29",
@@ -638,7 +666,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p31",
@@ -660,7 +689,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p33",
@@ -682,7 +712,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "F879",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p34",
@@ -704,7 +735,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p35",
@@ -726,7 +758,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": "172189"
+      "sfId": "172189",
+      "hireStatus": ""
     },
     {
       "id": "p36",
@@ -748,7 +781,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p37",
@@ -770,7 +804,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "ESP175",
-      "sfId": "631563"
+      "sfId": "631563",
+      "hireStatus": ""
     },
     {
       "id": "p38",
@@ -792,7 +827,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "USAV52",
-      "sfId": "676628"
+      "sfId": "676628",
+      "hireStatus": ""
     },
     {
       "id": "p39",
@@ -814,7 +850,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p40",
@@ -836,7 +873,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "F879",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p41",
@@ -858,7 +896,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "F879",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p42",
@@ -880,7 +919,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "F337",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p43",
@@ -902,7 +942,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p44",
@@ -924,7 +965,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p45",
@@ -946,7 +988,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p46",
@@ -968,7 +1011,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p47",
@@ -990,7 +1034,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p48",
@@ -1012,7 +1057,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p49",
@@ -1034,7 +1080,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p50",
@@ -1056,7 +1103,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p51",
@@ -1078,7 +1126,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "ESP175",
-      "sfId": "631564"
+      "sfId": "631564",
+      "hireStatus": ""
     },
     {
       "id": "p52",
@@ -1100,7 +1149,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "ESP175",
-      "sfId": "748222"
+      "sfId": "748222",
+      "hireStatus": ""
     },
     {
       "id": "p53",
@@ -1122,7 +1172,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "USAV52",
-      "sfId": "693252"
+      "sfId": "693252",
+      "hireStatus": ""
     },
     {
       "id": "p54",
@@ -1144,7 +1195,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     },
     {
       "id": "p55",
@@ -1166,7 +1218,8 @@
       "groups": "MESH",
       "allGroups": "false",
       "legalEntityCode": "",
-      "sfId": ""
+      "sfId": "",
+      "hireStatus": ""
     }
   ],
   "types": [
