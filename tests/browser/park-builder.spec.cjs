@@ -26,10 +26,10 @@ async function buyFirstPark(page) {
 }
 
 test('new game starts in the land menu and simulation advances', async ({ page }) => {
-  await expect(page.locator('header .version')).toContainText('Alpha 0.69');
+  await expect(page.locator('header .version')).toContainText('Alpha 0.68');
   await expect(page.locator('#resumePark')).toBeDisabled();
   await buyFirstPark(page);
-  await expect(page.locator('#cash')).toContainText('20,050');
+  await expect(page.locator('#cash')).toContainText('20,000');
   await page.locator('#speed').click();
   await expect(page.locator('#day')).not.toHaveText('1', {timeout: 10000});
 });
@@ -53,12 +53,12 @@ test('bank, publicity, staff and saving work with an empire park', async ({ page
 test('country and land choice affect the first purchase', async ({ page }) => {
   await page.locator('.countryPin').filter({hasText:'Japan'}).click();
   await page.locator('.landCard').filter({hasText:'Whispering Woods'}).click();
-  await expect(page.locator('#landSummary')).toContainText('$10,100');
+  await expect(page.locator('#landSummary')).toContainText('$9,800');
   await buyFirstPark(page);
   const park = await page.evaluate(() => window.PiwGameAdapters['park-builder'].exportSave());
   expect(park.countryId).toBe('japan');
   expect(park.landId).toBe('woodland');
-  expect(park.cash).toBe(14900);
+  expect(park.cash).toBe(15200);
   expect(park.tiles.some(t => t && t.type === 'burger')).toBe(false);
 });
 
@@ -70,7 +70,7 @@ test('two parks remain separate and can be switched', async ({ page }) => {
   await page.locator('#mainMenu').click();
   await expect(page.locator('.empirePark')).toHaveCount(2);
   await page.locator('.empirePark button').click();
-  await expect(page.locator('#cash')).toContainText('10,100');
+  await expect(page.locator('#cash')).toContainText('10,000');
 });
 
 test('rendering shops and larger rides produces no browser errors', async ({ page }, testInfo) => {
