@@ -36,9 +36,9 @@ document.getElementById('unlock').addEventListener('submit',async e=>{
   // Keep the in-app offline export implementation for later, but hide its button.
   markup=markup.replace('</style></head>','<style>#mesh-download-offline{display:none!important}</style></head>');
   // Add person identifiers as regular persisted fields after Country.
-  const identifiersModule=await import('/inspector/Meshdev/identifiers-layer-v147.js?v=1.47.2');
+  const identifiersModule=await import('/inspector/Meshdev/identifiers-layer-v147.js?v=1.47.3');
   markup=identifiersModule.applyIdentifiersLayer(markup);
-  markup=markup.replace(/data-build-utc="[^"]+"/,'data-build-utc="2026-11-28T23:23:04.599Z"');
+  markup=markup.replace(/data-build-utc="[^"]+"/,'data-build-utc="2026-11-28T23:24:07.459Z"');
   // The password-derived key is kept in memory only after successful unlock.
   // Offline exports re-encrypt their embedded dataset with the same key.
   window.__MESH_UNLOCKED_SOURCE__=markup;
