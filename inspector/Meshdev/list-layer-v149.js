@@ -3,7 +3,7 @@ export function applyListLayer(html){
  if(html.split(anchor).length!==2)throw Error('MESH List render anchor unavailable');
  html=html.replace(anchor,anchor+'if(window.__meshRefreshList)queueMicrotask(window.__meshRefreshList);');
  const boot=function meshListBoot(){
-  let active=false,sortField='name',direction=1,query='',overlay,grid,summary,search;
+  let active=false,sortField='name',direction=1,query='',overlay,grid,summary,search,publishDock,toolbarPlaceholder,originalToolbar;
   const labels={id:'ID',name:'Name',role:'Role',pillar:'Pillar',region:'Region',country:'Country',legalEntityCode:'Legal entity',sfId:'SuccessFactors ID',product:'Products',productOwners:'Product owners',worksWith:'Works with',groups:'Groups',allGroups:'All groups',manager:'Manager',functionalManager:'Functional manager',hierarchyLevel:'Hierarchy',type:'Functional type',startDate:'Start date',endDate:'End date',hireStatus:'Hiring status'};
   const style=document.createElement('style');
   style.textContent=[
@@ -17,7 +17,9 @@ export function applyListLayer(html){
    '.mesh-list-scroll{flex:1;overflow:auto;min-height:0}.mesh-list-table{border-collapse:separate;border-spacing:0;min-width:max-content;width:100%;font-size:12px}',
    '.mesh-list-table th,.mesh-list-table td{border-bottom:1px solid #304954;border-right:1px solid #304954;padding:0;height:35px;white-space:nowrap;min-width:135px}',
    '.mesh-list-table th{position:sticky;top:0;background:#1a3b47;z-index:3;text-align:left}',
-   '.mesh-list-table td:first-child,.mesh-list-table th:first-child{position:sticky;left:0;z-index:2;background:#17333f;min-width:75px}',
+   '.mesh-list-table td:first-child,.mesh-list-table th:first-child{position:sticky;left:0;z-index:2;background:#17333f;min-width:75px;width:75px;max-width:75px}',
+   '.mesh-list-table td:nth-child(2),.mesh-list-table th:nth-child(2){position:sticky;left:75px;z-index:2;background:#17333f;min-width:220px;width:220px;max-width:220px;box-shadow:3px 0 6px #07182066}',
+   '.mesh-list-table th:nth-child(2){z-index:4;background:#1a3b47}',
    '.mesh-list-table th:first-child{z-index:4;background:#1a3b47}',
    '.mesh-list-table th button{width:100%;display:flex;justify-content:space-between;gap:10px;text-align:left;padding:9px;border:0;background:transparent;color:#e4f5f4;font-weight:700;cursor:pointer}',
    '.mesh-list-table th button:hover{background:#275562}',
@@ -26,7 +28,9 @@ export function applyListLayer(html){
    '.mesh-list-table td select option{background:#1b3b46;color:white}',
    '.mesh-list-table td input[readonly]{color:#8fadb3}.mesh-list-table td.name input{font-weight:700}',
    '.mesh-list-table td.action{text-align:center;min-width:75px;padding:3px}.mesh-list-table td.action button{background:#225460;color:#e5faf8;border:1px solid #598b91;border-radius:5px;padding:5px 9px;cursor:pointer}',
-   '.mesh-list-table tr:hover td{background:#1b3946}.mesh-list-table tr:hover td:first-child{background:#244754}',
+   '.mesh-list-table tr:hover td{background:#1b3946}.mesh-list-table tr:hover td:first-child,.mesh-list-table tr:hover td:nth-child(2){background:#244754}',
+   '.mesh-list-publish{flex:0 0 auto;min-height:0;background:#14303b;border-bottom:1px solid #41616b;padding:4px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
+   '.mesh-list-publish .publish-toolbar{position:static!important;inset:auto!important;bottom:auto!important;top:auto!important;right:auto!important;left:auto!important;transform:none!important;width:auto!important;max-width:100%!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;margin:0!important;z-index:auto!important;box-shadow:none!important}',
    '.mesh-list-note{font-size:11px;color:#adc7cb;background:#102832;padding:7px 16px}'
   ].join('\n');
   document.head.append(style);
@@ -86,6 +90,17 @@ export function applyListLayer(html){
    }
    grid.append(body);
   }
+  function mountPublishToolbar(){
+   if(!publishDock)return;
+   const toolbar=originalToolbar||document.querySelector('.publish-toolbar');
+   if(!toolbar)return;
+   if(!originalToolbar){originalToolbar=toolbar;toolbarPlaceholder=document.createComment('MESH publish toolbar original position');toolbar.parentNode.insertBefore(toolbarPlaceholder,toolbar)}
+   if(toolbar.parentNode!==publishDock)publishDock.append(toolbar);
+  }
+  function restorePublishToolbar(){
+   if(originalToolbar&&toolbarPlaceholder?.parentNode)toolbarPlaceholder.parentNode.insertBefore(originalToolbar,toolbarPlaceholder);
+   toolbarPlaceholder?.remove();toolbarPlaceholder=null;originalToolbar=null;
+  }
   function init(){
    if(overlay)return;
    overlay=el('section');overlay.id='mesh-list-overlay';overlay.hidden=true;overlay.setAttribute('aria-label','Editable list view');
@@ -94,14 +109,15 @@ export function applyListLayer(html){
    const spacer=el('span',undefined,'mesh-list-spacer');
    const add=el('button','+ Add person','primary');add.onclick=()=>document.getElementById('add')?.click();
    const reset=el('button','Name A–Z');reset.onclick=()=>{sortField='name';direction=1;draw()};
-   const close=el('button','← Org chart');close.onclick=()=>{active=false;overlay.hidden=true;render(false)};
+   const close=el('button','← Org chart');close.onclick=()=>{active=false;restorePublishToolbar();overlay.hidden=true;render(false)};
    top.append(search,spacer,add,reset,close);
+   publishDock=el('div',undefined,'mesh-list-publish');publishDock.setAttribute('aria-label','Publishing and data controls');
    summary=el('div',undefined,'mesh-list-status');
    const scroll=el('div',undefined,'mesh-list-scroll');grid=el('table',undefined,'mesh-list-table');scroll.append(grid);
-   overlay.append(top,summary,scroll,el('div','Edit cells directly, press Tab to move across fields, or use Edit for the full editor. Person IDs are read-only.','mesh-list-note'));document.body.append(overlay);
+   overlay.append(top,publishDock,summary,scroll,el('div','Edit cells directly, press Tab to move across fields, or use Edit for the full editor. Person IDs are read-only. The publishing controls use the existing MESH workflow.','mesh-list-note'));document.body.append(overlay);
   }
   function launch(){
-   init();active=true;overlay.hidden=false;draw();
+   init();active=true;overlay.hidden=false;mountPublishToolbar();draw();
   }
   function mount(){
    if(document.getElementById('mesh-list-launch'))return;
@@ -109,7 +125,7 @@ export function applyListLayer(html){
    if(!nav)return;
    const btn=el('button','☷ List view');btn.type='button';btn.id='mesh-list-launch';btn.onclick=launch;nav.append(btn);
   }
-  window.__meshRefreshList=()=>{if(active&&document.activeElement?.closest('#mesh-list-overlay'))return;draw()};
+  window.__meshRefreshList=()=>{if(!active)return;mountPublishToolbar();if(document.activeElement?.closest('#mesh-list-table'))return;draw()};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
  };
  const injection='<script>('+boot.toString()+')();<\/script>';
