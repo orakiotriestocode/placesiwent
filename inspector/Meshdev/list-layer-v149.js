@@ -125,12 +125,12 @@ export function applyListLayer(html){
    if(!nav)return;
    const btn=el('button','☷ List view');btn.type='button';btn.id='mesh-list-launch';btn.onclick=launch;nav.append(btn);
   }
-  window.__meshRefreshList=()=>{if(!active)return;mountPublishToolbar();if(document.activeElement?.closest('#mesh-list-table'))return;draw()};
+  window.__meshRefreshList=()=>{if(!active)return;mountPublishToolbar();if(document.activeElement?.closest('.mesh-list-table'))return;draw()};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
  };
  const injection='<script>('+boot.toString()+')();<\/script>';
  if(!html.includes('</body></html>'))throw Error('MESH List HTML closing anchor unavailable');
  html=html.replace('</body></html>',injection+'</body></html>');
  if(!html.includes('data-version="1.48.1"'))throw Error('Unexpected MESH source version');
- return html.replace('data-version="1.48.1"','data-version="1.49.0"');
+ return html.replace('data-version="1.48.1"','data-version="1.49.1"');
 }
