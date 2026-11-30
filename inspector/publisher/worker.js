@@ -194,14 +194,21 @@ export default {
      if(!claim)return fail('Not authorized. Sign in with GitHub.',401);
      if(Number(req.headers.get('Content-Length')||0)>250000)return fail('Data exceeds maximum size',413);
      let input;try{input=await req.json()}catch(e){return fail('Invalid JSON',400)}
-     const sha=String(input.baseSha||'');if(!/^[0-9a-f]{40}$/.test(sha))return fail('Missing original published version',400);
+     // Intentional last-publisher-wins semantics: the authenticated user's complete
+     // local draft replaces the shared document even when its baseSha is stale.
+     // GitHub still needs the current blob SHA for its atomic contents update.
      let data;try{data=validate(input,target)}catch(e){return fail(e.message,400)}
      const content=JSON.stringify(data,null,2)+'\n';if(content.length>250000)return fail('Data exceeds maximum size',413);
-     if(sha!==await head(env,target))return fail('Shared '+target.toUpperCase()+' chart changed since you started editing. Reload the published version before trying again.',409);
-     const result=await github(env,'PUT',{message:'Publish '+target.toUpperCase()+' org chart from browser by '+claim.login,branch:BRANCH,sha,content:githubB64(content)},target);
-     if(result.status===409||result.status===422)return fail('Concurrent update detected. Reload the published chart.',409);
-     if(!result.ok)return fail('GitHub rejected publication: HTTP '+result.status,502);
-     const saved=await result.json();return json({ok:true,environment:target,commit:saved.commit?.sha,sha:saved.content?.sha,message:'Saved '+target.toUpperCase()+' to GitHub. GitHub Pages deployment is separate.'});
+     let saved=null;
+     for(let attempt=0;attempt<4;attempt++){
+      const currentSha=await head(env,target);
+      const result=await github(env,'PUT',{message:'Publish '+target.toUpperCase()+' org chart (last writer wins) from browser by '+claim.login,branch:BRANCH,sha:currentSha,content:githubB64(content)},target);
+      if(result.ok){saved=await result.json();break}
+      if((result.status===409||result.status===422)&&attempt<3)continue;
+      if(result.status===409||result.status===422)return fail('The shared chart changed repeatedly during publication. Try Publish again.',409);
+      return fail('GitHub rejected publication: HTTP '+result.status,502);
+     }
+     return json({ok:true,environment:target,commit:saved.commit?.sha,sha:saved.content?.sha,message:'Saved '+target.toUpperCase()+' to GitHub. Your complete draft replaced the previous shared chart. GitHub Pages deployment is separate.'});
     }
     return fail('Unknown endpoint',404)
    }
