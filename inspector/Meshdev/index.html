@@ -40,7 +40,7 @@ document.getElementById('unlock').addEventListener('submit',async e=>{
   markup=identifiersModule.applyIdentifiersLayer(markup);
   const hiringModule=await import('/inspector/Meshdev/hiring-layer-v148.js?v=1.48.1');
   markup=hiringModule.applyHiringLayer(markup);
-  const listModule=await import('/inspector/Meshdev/list-layer-v149.js?v=1.49.1');
+  const listModule=await import('/inspector/Meshdev/list-layer-v149.js?v=1.49.2');
   markup=listModule.applyListLayer(markup);
   markup=markup.replace(/data-build-utc="[^"]+"/,'data-build-utc="2026-11-29T00:00:00.000Z"');
   // The password-derived key is kept in memory only after successful unlock.
