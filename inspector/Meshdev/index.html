@@ -40,9 +40,9 @@ document.getElementById('unlock').addEventListener('submit',async e=>{
   markup=identifiersModule.applyIdentifiersLayer(markup);
   const hiringModule=await import('/inspector/Meshdev/hiring-layer-v148.js?v=1.48.1');
   markup=hiringModule.applyHiringLayer(markup);
-  const listModule=await import('/inspector/Meshdev/list-layer-v149.js?v=1.49.2');
+  const listModule=await import('/inspector/Meshdev/list-layer-v149.js?v=1.49.3');
   markup=listModule.applyListLayer(markup);
-  markup=markup.replace(/data-build-utc="[^"]+"/,'data-build-utc="2026-11-29T00:00:00.000Z"');
+  markup=markup.replace(/data-build-utc="[^"]+"/,'data-build-utc="2026-12-02T06:25:33.799Z"');
   // The password-derived key is kept in memory only after successful unlock.
   // Offline exports re-encrypt their embedded dataset with the same key.
   window.__MESH_UNLOCKED_SOURCE__=markup;
