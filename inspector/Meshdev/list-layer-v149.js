@@ -9,7 +9,7 @@ export function applyListLayer(html){
  html=html.replace(compactAdd,"addPerson.disabled=false;addPerson.title='Add a person'");
  const compactEdit="if(view==='classic'&&classicDisplayMode==='compact')return;editing=id;";
  if(html.split(compactEdit).length!==2)throw Error('Person editor guard anchor missing');
- html=html.replace(compactEdit,"if(view==='classic'&&classicDisplayMode==='compact'&&!window.__meshListActive&&id!=null)return;editing=id;");
+ html=html.replace(compactEdit,"if(view==='classic'&&classicDisplayMode==='compact'&&!window.__meshListActive&&id!=='new')return;editing=id;");
  const boot=function meshListBoot(){
   let active=false,sortField='name',direction=1,query='',overlay,grid,summary,search,publishDock,toolbarPlaceholder,originalToolbar;
   const labels={id:'ID',name:'Name',role:'Role',pillar:'Pillar',region:'Region',country:'Country',legalEntityCode:'Legal entity',sfId:'SuccessFactors ID',product:'Products',productOwners:'Product owners',worksWith:'Works with',groups:'Groups',allGroups:'All groups',manager:'Manager',functionalManager:'Functional manager',hierarchyLevel:'Hierarchy',type:'Functional type',startDate:'Start date',endDate:'End date',hireStatus:'Hiring status'};
@@ -115,7 +115,7 @@ export function applyListLayer(html){
    const top=el('div',undefined,'mesh-list-top');top.append(el('h2','MESH · List view'));
    search=el('input');search.type='search';search.placeholder='Search all fields';search.setAttribute('aria-label','Search list');search.oninput=()=>{query=search.value.trim().toLowerCase();draw()};
    const spacer=el('span',undefined,'mesh-list-spacer');
-   const add=el('button','+ Add person','primary');add.type='button';add.onclick=()=>edit(null);
+   const add=el('button','+ Add person','primary');add.type='button';add.onclick=()=>edit('new');
    const reset=el('button','Name A–Z');reset.onclick=()=>{sortField='name';direction=1;draw()};
    const close=el('button','← Org chart');close.type='button';close.onclick=()=>{active=false;window.__meshListActive=false;restorePublishToolbar();overlay.hidden=true;render(false)};
    top.append(search,spacer,add,reset,close);
@@ -140,5 +140,5 @@ export function applyListLayer(html){
  if(!html.includes('</body></html>'))throw Error('MESH List HTML closing anchor unavailable');
  html=html.replace('</body></html>',injection+'</body></html>');
  if(!html.includes('data-version="1.48.1"'))throw Error('Unexpected MESH source version');
- return html.replace('data-version="1.48.1"','data-version="1.49.2"');
+ return html.replace('data-version="1.48.1"','data-version="1.49.3"');
 }
