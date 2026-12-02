@@ -1287,6 +1287,28 @@
       "startDate": "",
       "endDate": "",
       "hireStatus": ""
+    },
+    {
+      "id": "p1796192884451",
+      "name": "Joby Pakkidala",
+      "role": "IT Operations Manager",
+      "pillar": "Business Transformation",
+      "region": "",
+      "country": "",
+      "legalEntityCode": "",
+      "sfId": "",
+      "product": "",
+      "productOwners": "",
+      "worksWith": "",
+      "groups": "MESH",
+      "allGroups": "false",
+      "manager": "Ryan Bishesar",
+      "functionalManager": "Greg Bramhall",
+      "hierarchyLevel": "",
+      "type": "existing",
+      "startDate": "",
+      "endDate": "",
+      "hireStatus": ""
     }
   ],
   "types": [
