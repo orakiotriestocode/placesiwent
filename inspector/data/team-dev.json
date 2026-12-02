@@ -525,7 +525,7 @@
       "manager": "Peter van Dinter",
       "functionalManager": "",
       "hierarchyLevel": "",
-      "type": "architecture",
+      "type": "",
       "startDate": "",
       "endDate": "",
       "hireStatus": "",
@@ -709,7 +709,7 @@
       "manager": "Peter van Dinter",
       "functionalManager": "",
       "hierarchyLevel": "3",
-      "type": "product",
+      "type": "",
       "startDate": "",
       "endDate": "",
       "hireStatus": "",
@@ -870,7 +870,7 @@
       "manager": "Peter Van DInter",
       "functionalManager": "Kamran Balouchestani",
       "hierarchyLevel": "4",
-      "type": "engineering",
+      "type": "",
       "startDate": "",
       "endDate": "",
       "hireStatus": "",
@@ -1309,38 +1309,84 @@
       "startDate": "",
       "endDate": "",
       "hireStatus": ""
+    },
+    {
+      "id": "p1796193330236",
+      "name": "Adarsh Kakkirikken",
+      "role": "IT Engineer",
+      "pillar": "",
+      "region": "Middle East",
+      "country": "AE",
+      "legalEntityCode": "F689",
+      "sfId": "",
+      "product": "",
+      "productOwners": "",
+      "worksWith": "",
+      "groups": "IT",
+      "allGroups": "false",
+      "manager": "Joby Pakkidala",
+      "functionalManager": "",
+      "hierarchyLevel": "",
+      "type": "",
+      "startDate": "",
+      "endDate": "",
+      "hireStatus": ""
+    },
+    {
+      "id": "p1796193522967",
+      "name": "Elton Nunes",
+      "role": "IT support",
+      "pillar": "",
+      "region": "Africa",
+      "country": "MZ",
+      "legalEntityCode": "",
+      "sfId": "",
+      "product": "",
+      "productOwners": "",
+      "worksWith": "",
+      "groups": "MESH",
+      "allGroups": "false",
+      "manager": "Joby Pakkidala",
+      "functionalManager": "",
+      "hierarchyLevel": "",
+      "type": "",
+      "startDate": "",
+      "endDate": "",
+      "hireStatus": ""
+    },
+    {
+      "id": "p1796194017854",
+      "name": "Jeroen Verbruggen",
+      "role": "Systems support WE",
+      "pillar": "Assurance",
+      "region": "Western Europe",
+      "country": "BE",
+      "legalEntityCode": "F614",
+      "sfId": "",
+      "product": "",
+      "productOwners": "",
+      "worksWith": "",
+      "groups": "MESH",
+      "allGroups": "false",
+      "manager": "Davy Cambre",
+      "functionalManager": "Maria Azuelo",
+      "hierarchyLevel": "",
+      "type": "existing",
+      "startDate": "",
+      "endDate": "",
+      "hireStatus": ""
     }
   ],
   "types": [
     {
       "id": "executive",
-      "name": "Executive - Hired",
+      "name": "Executive",
       "color": "#124532"
     },
     {
       "id": "delivery",
-      "name": "Lead - TBH",
-      "color": "#6d9dab"
-    },
-    {
-      "id": "assurance",
-      "name": "Assurance",
-      "color": "#658272"
-    },
-    {
-      "id": "architecture",
-      "name": "Architecture",
-      "color": "#658272"
-    },
-    {
-      "id": "product",
-      "name": "Product",
-      "color": "#658272"
-    },
-    {
-      "id": "engineering",
-      "name": "Engineering",
-      "color": "#658272"
+      "name": "Lead",
+      "color": "#94c86a"
     },
     {
       "id": "existing",
@@ -1350,12 +1396,12 @@
     {
       "id": "vacancy",
       "name": "Vacancy",
-      "color": "#6d9dab"
+      "color": "#7096f0"
     },
     {
       "id": "custom-mx11p0pw-1",
-      "name": "New type",
-      "color": "#658272"
+      "name": "New Identified",
+      "color": "#3d858a"
     }
   ],
   "products": [
