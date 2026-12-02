@@ -2,6 +2,14 @@ export function applyListLayer(html){
  const anchor='function render(animate=true){renderGroupsToolbar();renderHiringFilter();';
  if(html.split(anchor).length!==2)throw Error('MESH List render anchor unavailable');
  html=html.replace(anchor,anchor+'if(window.__meshRefreshList)queueMicrotask(window.__meshRefreshList);');
+ // The Add Person action must remain available even when Compact is the
+ // underlying chart mode. Compact cards remain read-only.
+ const compactAdd="addPerson.disabled=readOnly;addPerson.title=readOnly?'Switch to Build to add people':'Add a person'";
+ if(html.split(compactAdd).length!==2)throw Error('Add Person control anchor missing');
+ html=html.replace(compactAdd,"addPerson.disabled=false;addPerson.title='Add a person'");
+ const compactEdit="if(view==='classic'&&classicDisplayMode==='compact')return;editing=id;";
+ if(html.split(compactEdit).length!==2)throw Error('Person editor guard anchor missing');
+ html=html.replace(compactEdit,"if(view==='classic'&&classicDisplayMode==='compact'&&!window.__meshListActive&&id!=null)return;editing=id;");
  const boot=function meshListBoot(){
   let active=false,sortField='name',direction=1,query='',overlay,grid,summary,search,publishDock,toolbarPlaceholder,originalToolbar;
   const labels={id:'ID',name:'Name',role:'Role',pillar:'Pillar',region:'Region',country:'Country',legalEntityCode:'Legal entity',sfId:'SuccessFactors ID',product:'Products',productOwners:'Product owners',worksWith:'Works with',groups:'Groups',allGroups:'All groups',manager:'Manager',functionalManager:'Functional manager',hierarchyLevel:'Hierarchy',type:'Functional type',startDate:'Start date',endDate:'End date',hireStatus:'Hiring status'};
@@ -107,9 +115,9 @@ export function applyListLayer(html){
    const top=el('div',undefined,'mesh-list-top');top.append(el('h2','MESH · List view'));
    search=el('input');search.type='search';search.placeholder='Search all fields';search.setAttribute('aria-label','Search list');search.oninput=()=>{query=search.value.trim().toLowerCase();draw()};
    const spacer=el('span',undefined,'mesh-list-spacer');
-   const add=el('button','+ Add person','primary');add.onclick=()=>document.getElementById('add')?.click();
+   const add=el('button','+ Add person','primary');add.type='button';add.onclick=()=>edit(null);
    const reset=el('button','Name A–Z');reset.onclick=()=>{sortField='name';direction=1;draw()};
-   const close=el('button','← Org chart');close.onclick=()=>{active=false;restorePublishToolbar();overlay.hidden=true;render(false)};
+   const close=el('button','← Org chart');close.type='button';close.onclick=()=>{active=false;window.__meshListActive=false;restorePublishToolbar();overlay.hidden=true;render(false)};
    top.append(search,spacer,add,reset,close);
    publishDock=el('div',undefined,'mesh-list-publish');publishDock.setAttribute('aria-label','Publishing and data controls');
    summary=el('div',undefined,'mesh-list-status');
@@ -117,7 +125,7 @@ export function applyListLayer(html){
    overlay.append(top,publishDock,summary,scroll,el('div','Edit cells directly, press Tab to move across fields, or use Edit for the full editor. Person IDs are read-only. The publishing controls use the existing MESH workflow.','mesh-list-note'));document.body.append(overlay);
   }
   function launch(){
-   init();active=true;overlay.hidden=false;mountPublishToolbar();draw();
+   init();active=true;window.__meshListActive=true;overlay.hidden=false;mountPublishToolbar();draw();
   }
   function mount(){
    if(document.getElementById('mesh-list-launch'))return;
@@ -132,5 +140,5 @@ export function applyListLayer(html){
  if(!html.includes('</body></html>'))throw Error('MESH List HTML closing anchor unavailable');
  html=html.replace('</body></html>',injection+'</body></html>');
  if(!html.includes('data-version="1.48.1"'))throw Error('Unexpected MESH source version');
- return html.replace('data-version="1.48.1"','data-version="1.49.1"');
+ return html.replace('data-version="1.48.1"','data-version="1.49.2"');
 }
