@@ -4,7 +4,8 @@
 // Vars: GITHUB_APP_ID, GITHUB_INSTALLATION_ID, GITHUB_CLIENT_ID.
 const ORIGIN='https://placesiwent.eu', LOGIN='orakiotriestocode';
 const REPO='orakiotriestocode/placesiwent', BRANCH='main';
-const DATA_FILES={live:'inspector/data/team.json',dev:'inspector/data/team-dev.json'};
+const DATA_FILES={live:'inspector/data/team.json',dev:'inspector/data/team-dev.json',atlas:'inspect/data/transfo.secure.json'};
+const ATLAS_MAX_BYTES=500000;
 const encode=new TextEncoder(),decode=new TextDecoder();
 const base64=b=>{let s='';for(const c of b)s+=String.fromCharCode(c);return btoa(s).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_')};
 const unbase=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
@@ -155,6 +156,15 @@ function validate(doc,environment='live'){
  return {format:'mesh-published-v4',environment,people,types,products,groups:groupNames,pillars};
 }
 function githubB64(text){const bytes=encode.encode(text);let output='';for(let i=0;i<bytes.length;i+=8192){output+=String.fromCharCode(...bytes.subarray(i,i+8192))}return btoa(output)}
+function atlasEnvelope(value){
+ if(value?.v!==1||typeof value.iv!=='string'||!/^([A-Za-z0-9+/]{16})$/.test(value.iv)
+    ||typeof value.data!=='string'||value.data.length<24
+    ||value.data.length>ATLAS_MAX_BYTES||!/^[A-Za-z0-9+/]+={0,2}$/.test(value.data)){
+  throw Error('Invalid encrypted Atlas data');
+ }
+ if(atob(value.data).length<16)throw Error('Invalid encrypted Atlas data');
+ return {v:1,iv:value.iv,data:value.data};
+}
 export default {
  async fetch(req,env){
   const u=new URL(req.url),path=u.pathname;
@@ -187,6 +197,41 @@ export default {
     if(path==='/api/session'&&req.method==='GET'){
      const claim=await sessionCheck(env,req.headers.get('Authorization'));
      return claim?json({ok:true,login:claim.login,expiresAt:claim.exp}):fail('Not signed in',401);
+    }
+    if(path==='/api/atlas/head'&&req.method==='GET'){
+     return json({ok:true,sha:await head(env,'atlas')});
+    }
+    if(path==='/api/atlas/document'&&req.method==='GET'){
+     const claim=await sessionCheck(env,req.headers.get('Authorization'));
+     if(!claim)return fail('Not authorized. Sign in with GitHub.',401);
+     const result=await github(env,'GET',null,'atlas');
+     if(!result.ok)return fail('GitHub Atlas read failed: HTTP '+result.status,502);
+     const {sha,content,encoding}=await result.json();
+     if(!sha||encoding!=='base64'||!content)return fail('GitHub did not return the Atlas revision',502);
+     return json({ok:true,sha,envelope:atlasEnvelope(JSON.parse(decode.decode(unbase(content.replace(/\s/g,'')))))});
+    }
+    if(path==='/api/atlas/publish'&&req.method==='POST'){
+     const claim=await sessionCheck(env,req.headers.get('Authorization'));
+     if(!claim)return fail('Not authorized. Sign in with GitHub.',401);
+     if(Number(req.headers.get('Content-Length')||0)>ATLAS_MAX_BYTES)return fail('Data exceeds maximum size',413);
+     const body=await req.text();
+     if(body.length>ATLAS_MAX_BYTES)return fail('Data exceeds maximum size',413);
+     let baseSha,envelope;
+     try{
+      const input=JSON.parse(body);
+      baseSha=input.baseSha;
+      if(typeof baseSha!=='string'||!/^[a-f0-9]{40}$/.test(baseSha))throw Error('Invalid Atlas revision');
+      envelope=atlasEnvelope(input.envelope);
+     }catch(error){return fail(error.message,400)}
+     // GitHub checks the expected file revision atomically.
+     const result=await github(env,'PUT',{
+      message:'Publish encrypted Transformation Atlas by '+claim.login,
+      branch:BRANCH,sha:baseSha,content:githubB64(JSON.stringify(envelope)+'\n')
+     },'atlas');
+     if(result.status===409||result.status===422)return fail('The Atlas changed while you were saving. Try again.',409);
+     if(!result.ok)return fail('GitHub rejected Atlas publication: HTTP '+result.status,502);
+     const saved=await result.json();
+     return json({ok:true,commit:saved.commit?.sha,sha:saved.content?.sha});
     }
     if((path==='/api/publish'||path==='/api/dev/publish')&&req.method==='POST'){
      const target=path.startsWith('/api/dev/')?'dev':'live';
