@@ -1,0 +1,54 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #101320;
+  color: #f2f3ff;
+  --mint: #80f3ce;
+  --peach: #ffaf92;
+  --muted: #bec4d9;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(ellipse at 50% 0%, #232344, transparent 34rem); }
+main { width: min(100% - 2rem, 52rem); margin: auto; padding: 1.5rem 0 2rem; }
+.back { color: var(--mint); text-underline-offset: .25em; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; margin: 1rem 0; }
+h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 4.65rem); line-height: 1; letter-spacing: -.075em; }
+h1 span { color: var(--mint); }
+p { margin: 0; color: var(--muted); }
+
+button {
+  background: #232940;
+  color: inherit;
+  border: 1px solid #525b7a;
+  border-radius: .5rem;
+  padding: .6rem .9rem;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) { border-color: var(--mint); }
+button:disabled { opacity: .48; cursor: default; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.modes { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .9rem; }
+.modes [aria-pressed="true"], #start { background: var(--mint); color: #10251f; border-color: var(--mint); }
+.cabinet { background: #181d30; border: 1px solid #434c69; border-radius: .9rem; padding: .65rem; }
+.scoreboard { display: flex; justify-content: space-between; gap: 1rem; margin: .15rem .4rem .6rem; }
+.scoreboard div { display: flex; align-items: baseline; gap: .7rem; }
+.scoreboard strong { font: 800 2rem/1 ui-monospace, monospace; }
+.left-score { color: var(--mint); }
+.right-score { color: var(--peach); }
+.court { position: relative; overflow: hidden; border: 1px solid #4d5676; border-radius: .5rem; }
+canvas { display: block; width: 100%; height: auto; touch-action: none; }
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; background: #10132080; }
+.overlay[hidden] { display: none; }
+.match-bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: .65rem .15rem 0; }
+.controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin-top: .9rem; font-size: .9rem; }
+kbd { border: 1px solid #525b7a; border-radius: .25rem; padding: .1em .33em; color: #f2f3ff; }
+.touch-help { display: none; }
+
+@media (any-pointer: coarse) {
+  .touch-help { display: inline; }
+}

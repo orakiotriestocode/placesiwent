@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101320">
+  <meta name="description" content="A quick paddle game for one or two players. First to seven wins.">
+  <title>Neon Rally — Places I Went</title>
+  <link rel="stylesheet" href="./rally.css">
+  <script src="./rally.js" defer></script>
+</head>
+<body>
+  <main>
+    <a class="back" href="../">← Retro Arcade</a>
+    <header>
+      <h1>Neon <span>Rally</span></h1>
+      <p>First to 7 wins.</p>
+    </header>
+    <div class="modes" role="group" aria-label="Game mode">
+      <button type="button" data-mode="solo" aria-pressed="true">Vs Computer</button>
+      <button type="button" data-mode="duo" aria-pressed="false">2 Players</button>
+    </div>
+    <section class="cabinet" aria-label="Neon Rally match">
+      <div class="scoreboard" aria-label="Score">
+        <div class="left-score"><span>Player 1</span><strong id="left-score">0</strong></div>
+        <div class="right-score"><span id="opponent">Computer</span><strong id="right-score">0</strong></div>
+      </div>
+      <div class="court">
+        <canvas width="800" height="460" aria-label="Paddle game court">Neon Rally needs a browser with canvas support.</canvas>
+        <div class="overlay">
+          <button type="button" id="start">Start match</button>
+        </div>
+      </div>
+      <div class="match-bar">
+        <p id="status" role="status">Solo match ready.</p>
+        <button type="button" id="pause" disabled>Pause</button>
+      </div>
+    </section>
+    <p class="controls"><span>Player 1 <kbd>W</kbd> <kbd>S</kbd></span><span id="duo-controls" hidden>Player 2 <kbd>↑</kbd> <kbd>↓</kbd></span><span class="touch-help">Touch and drag on your side of the court.</span></p>
+  </main>
+</body>
+</html>
