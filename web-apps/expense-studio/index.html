@@ -13,7 +13,7 @@
 <dialog id="preview"><button id="close">Close</button><div id="previewBody"></div></dialog>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), rows=[], seen=new Set();let busy=false,worker=null;const queue=[];let batchTotal=0,batchDone=0,currentFile='',currentPage='',ocrPass='',skipOCR=null;
+const $=id=>document.getElementById(id), rows=[], seen=new Set();let busy=false,worker=null;const queue=[];let batchTotal=0,batchDone=0,currentFile='',currentPage='',ocrPass='',skipOCR=null,ocrGeneration=0;
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 const money=n=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(n);
 const status=s=>$('status').textContent=s;
@@ -48,7 +48,7 @@ function extract(t,filename){
  if(d){let rank=2;if(/picked up on|^date\s*:/i.test(l))rank=6;else if(/print|printed|generated|download|duplicata|control|controle|issued copy/i.test(l))rank=0;else if(/payment|paid|purchase|transaction|acheté|ticket uitgereikt|date et heure|invoice date|factuurdatum|betaling/i.test(l))rank=5;else if(/departure|arrival|outbound|return|check.in|check.out|travel date|flight date/i.test(l))rank=1;dates.push({d,rank})}
  let rank=0;if(/\btotal amount\s*:/i.test(l))rank=7;else if(/grand total|total (?:amount )?(?:paid|payable|due|price|incl|ticket price)|amount (?:paid|charged|due)|net to your debit|total [aà] payer|montant total|you paid|totaal te betalen|totaal incl|prix ttc|total fare|total ticket|price.*including/i.test(l))rank=6;else if(/^(?:total|totaal|paid|betaald|r[eè]glement|payment)\b/i.test(l))rank=4;else if(/\b(?:subtotal|subtotaal|base fare|airfare|net amount)\b/i.test(l))rank=1;
  if(/excl|before tax|tax total|total tax|total vat|total tva|total btw|total savings|change due|wisselgeld/i.test(l))rank=0;
- let nums=values(l),cur=currencies(l);if(rank&&!nums.length){const whole=l.match(/\b(?:HKD|JPY|SGD|EUR|USD|GBP)\s+(\d{1,3}(?:,\d{3})+|\d+)(?![\d.,])/i);if(whole)nums=[Number(whole[1].replace(/,/g,''))]}if(rank&&!nums.length&&/^(?:[A-Z]{3}\s*)?[$€£]?\s*[\d., ]+(?:\s*[A-Z]{3})?$/.test(next)){nums=values(next);cur=[...new Set([...cur,...currencies(next)])]}
+ let nums=values(l),cur=currencies(l);if(rank&&!nums.length){const whole=l.match(/\b(?:HKD|JPY|SGD|EUR|USD|GBP)\s+(\d{1,3}(?:,\d{3})+|\d+)(?![\d.,])/i);if(whole)nums=[Number(whole[1].replace(/,/g,''))]}if(rank&&!nums.length&&/^(?:[A-Z]{3}\s*)?(?:S\$|HK\$|US\$|[$€£])?\s*[\d., ]+(?:\s*[A-Z]{3})?$/.test(next)){nums=values(next);cur=[...new Set([...cur,...currencies(next)])]}
  if(rank&&nums.length){const gross=/prix ttc|price.*including/i.test(l)?nums[0]:nums[nums.length-1];totals.push({amount:gross,rank,cur})}
  if(/(?:including|dont)\s*[\d.,]+\s*(?:euros?|eur|€)?\s*(?:de\s*)?(?:vat|tva|btw)/i.test(l)&&nums.length>1)taxes.push(nums[1]);else if(/^(?:vat|tva|btw|tax amount|total tax)\b/i.test(l)&&!/%/.test(l)&&nums.length===1)taxes.push(nums[0]);
  }
@@ -144,12 +144,12 @@ function imageData(file){return new Promise((resolve,reject)=>{const url=URL.cre
 function deadline(p,ms,label){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+' timed out')),ms)})]).finally(()=>clearTimeout(timer))}
 $('skipOCR').onclick=()=>skipOCR?.();
 async function ocr(src){
- let rejectSkip;const skip=new Promise((_,reject)=>{rejectSkip=reject});skipOCR=()=>rejectSkip(Error('OCR skipped'));$('skipOCR').hidden=false;
- try{return await Promise.race([deadline(runOCR(src),90000,'OCR'),skip])}catch(e){const old=worker;worker=null;if(old)Promise.resolve(old.terminate()).catch(()=>{});throw e}finally{skipOCR=null;$('skipOCR').hidden=true}
+ const generation=++ocrGeneration;let rejectSkip;const skip=new Promise((_,reject)=>{rejectSkip=reject});skipOCR=()=>rejectSkip(Error('OCR skipped'));$('skipOCR').hidden=false;
+ try{return await Promise.race([deadline(runOCR(src,generation),90000,'OCR'),skip])}catch(e){ocrGeneration++;const old=worker;worker=null;if(old)Promise.resolve(old.terminate()).catch(()=>{});throw e}finally{skipOCR=null;$('skipOCR').hidden=true}
 }
-async function runOCR(src){
+async function runOCR(src,generation){
  if(!window.Tesseract)throw Error('OCR library unavailable');
- if(!worker){const pending=Tesseract.createWorker('eng+fra+nld+deu',1,{logger:m=>{if(m.status==='recognizing text'&&skipOCR)status('Reading '+batchDone+' / '+batchTotal+' — '+currentFile+currentPage+' · '+ocrPass+' · '+Math.round(m.progress*100)+'% · '+queue.length+' waiting')}});worker=await deadline(pending,30000,'OCR initialization').catch(e=>{pending.then(w=>w.terminate()).catch(()=>{});throw e})}const w=worker;ocrPass='pass 1';
+ if(!worker){const pending=Tesseract.createWorker('eng+fra+nld+deu',1,{logger:m=>{if(m.status==='recognizing text'&&skipOCR&&generation===ocrGeneration)status('Reading '+batchDone+' / '+batchTotal+' — '+currentFile+currentPage+' · '+ocrPass+' · '+Math.round(m.progress*100)+'% · '+queue.length+' waiting')}});const created=await deadline(pending,30000,'OCR initialization').catch(e=>{pending.then(w=>w.terminate()).catch(()=>{});throw e});if(generation!==ocrGeneration){created.terminate().catch(()=>{});throw Error('OCR cancelled')}worker=created}const w=worker;ocrPass='pass 1';
  await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
  const first=(await w.recognize(src)).data, parsed=extract(first.text,'receipt');
  if(first.confidence>=85&&!parsed.review)return first.text;
