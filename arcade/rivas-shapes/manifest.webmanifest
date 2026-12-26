@@ -1,0 +1,10 @@
+{
+  "name": "Riva's Shapes",
+  "short_name": "Riva's Shapes",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111632",
+  "theme_color": "#111632",
+  "orientation": "any"
+}
