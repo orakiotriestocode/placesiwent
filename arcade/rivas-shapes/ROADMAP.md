@@ -19,6 +19,9 @@
 - Continue automatically to the next level with the cumulative score preserved.
 - Levels are intentionally limited to Animal Friends for now.
 
+## Alpha 0.8.1 — Level thresholds
+- Animal Friends now completes a level every 50 stars (50, 100, 150, …); all other gameplay is unchanged.
+
 ## Next releases
 - 0.8.x: refine interaction after real-device testing; optional session ending, independent voice control, language selection, calmer presets and local-only family photos.
 - 0.9: words, animal names, colors and everyday objects, Dutch and English.
