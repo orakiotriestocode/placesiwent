@@ -1,8 +1,66 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111a24"><title>Ultima IV — Retro Lab</title><style>
-:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0b141e;color:#eef6e9}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#223d39,transparent 37rem),#0b141e}main{max-width:900px;margin:auto;padding:28px 20px 70px}a{color:#91e5be}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #354d50;padding-bottom:22px}header a{font-weight:700;text-decoration:none}.eyebrow{letter-spacing:.2em;color:#8ce4b5;text-transform:uppercase;font-size:.73rem;font-weight:800;margin-top:55px}h1{font-size:clamp(2.6rem,7vw,5rem);letter-spacing:-.06em;line-height:1.04;margin:15px 0}.lead{font-size:1.12rem;line-height:1.7;color:#c4d2d3}.panel{background:#152633;border:1px solid #39565c;border-radius:20px;padding:26px;margin-top:28px}h2{margin-top:0;font-size:1.35rem}.muted{color:#bacbd0;line-height:1.7}label.file{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:#8be4b7;color:#11271f;border-radius:9px;padding:13px 18px;font-weight:800;margin:8px 0}input[type=file]{position:absolute;width:1px;height:1px;opacity:0}button{background:#8be4b7;border:0;border-radius:8px;color:#11271f;font-weight:800;padding:11px 16px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.note{font-size:.87rem;color:#a6bbc1}.frame{width:100%;height:min(75vh,700px);border:1px solid #426268;border-radius:12px;background:#000;display:none}.error{color:#ffb0a9}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}footer{margin-top:40px;color:#91a7af;font-size:.82rem}code{color:#b4edc9}ul{line-height:1.9}@media(max-width:600px){.panel{padding:18px}}
-</style></head><body><main><header><a href="/arcade/">← Retro Lab</a><a href="/">Places I Went</a></header><div class="eyebrow">Retro Lab · Classic role-playing</div><h1>Ultima IV: Quest of the Avatar</h1><p class="lead">A classic adventure about the eight virtues. This page is a staging area for a browser-compatible version. It does <strong>not</strong> yet contain a playable game engine.</p>
-<section class="panel"><h2>Launch your own browser build</h2><p class="muted">If you have an authorized, self-contained HTML browser build of Ultima IV, select its <code>.html</code> file to preview it locally. Nothing is uploaded to Places I Went. Multi-file builds with companion assets are not supported by this one-file preview.</p><label class="file" for="gameFile">Choose local HTML build</label><input id="gameFile" type="file" accept=".html,.htm,text/html"><div class="actions"><button id="full" disabled>Fullscreen</button><button id="clear" disabled>Close preview</button></div><p id="status" class="note" role="status">No build loaded.</p><iframe class="frame" id="game" title="Local Ultima IV browser build" sandbox="allow-scripts allow-pointer-lock" allow="fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe></section>
-<section class="panel"><h2>Original sources and playable alternatives</h2><p class="muted">The reverse-engineered original code is for DOS and has no explicit reuse license; it has not been copied to this site. A mature open-source recreation engine, xu4, is available separately. It normally requires the original game data and does not arrive here as a browser build.</p><ul><li><a href="https://github.com/ergonomy-joe/u4-decompiled" rel="noopener noreferrer" target="_blank">Original decompiled DOS source</a></li><li><a href="https://github.com/xu4-engine/u4" rel="noopener noreferrer" target="_blank">xu4 recreation engine source</a></li><li><a href="https://www.gog.com/en/game/ultima_iv_quest_of_the_avatar" rel="noopener noreferrer" target="_blank">Official Ultima IV game listing on GOG</a></li></ul></section><footer>Independent preservation experiment · Not affiliated with Electronic Arts or Origin Systems.</footer></main><script>
-(()=>{'use strict';const file=document.getElementById('gameFile'),frame=document.getElementById('game'),status=document.getElementById('status'),full=document.getElementById('full'),clear=document.getElementById('clear');let url=null;function reset(){if(url)URL.revokeObjectURL(url);url=null;frame.removeAttribute('src');frame.style.display='none';full.disabled=true;clear.disabled=true;status.textContent='No build loaded.';}file.addEventListener('change',()=>{reset();const f=file.files&&file.files[0];if(!f)return;if(!/\.html?$/i.test(f.name)||f.size>20*1024*1024){status.textContent='Select an HTML file smaller than 20 MB.';status.className='error';return;}status.className='note';url=URL.createObjectURL(f);frame.src=url;frame.style.display='block';full.disabled=false;clear.disabled=false;status.textContent='Loaded '+f.name+' locally. The embedded preview uses a restricted sandbox.';});clear.addEventListener('click',()=>{file.value='';reset();});full.addEventListener('click',()=>{if(frame.requestFullscreen)frame.requestFullscreen().catch(()=>{status.textContent='Fullscreen was blocked by the browser.';});});window.addEventListener('pagehide',()=>{if(url)URL.revokeObjectURL(url);});})();
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a24">
+  <meta name="description" content="Play Ultima IV in your browser through two independently hosted fan-made game versions.">
+  <title>Ultima IV — Retro Lab</title>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0c131c;color:#eff3e7;line-height:1.55}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 75% 0,#29483f 0,transparent 42rem),#0c131c}
+    main{max-width:1000px;margin:auto;padding:26px 22px 65px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-bottom:22px;border-bottom:1px solid #35454e}
+    a{color:#8ce4b5;text-decoration:none}
+    a:focus-visible{outline:3px solid #8ce4b5;outline-offset:4px}
+    header a{font-weight:750}
+    .hero{padding:52px 0 30px}
+    .hero h1{font-size:clamp(2.8rem,7vw,5.1rem);letter-spacing:-.06em;line-height:.98;margin:12px 0 20px}
+    .hero p{margin:0;max-width:640px;color:#c0ccd1;font-size:1.05rem}
+    .versions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    article{border:1px solid #3c5159;background:#15232d;border-radius:17px;padding:26px;display:flex;flex-direction:column;min-width:0}
+    article.featured{border-color:#6fbc99;background:linear-gradient(145deg,#233e39,#182a31)}
+    .type{font-size:.77rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:#91e2ba}
+    h2{font-size:1.55rem;letter-spacing:-.035em;margin:8px 0}
+    article p{color:#c3d0d3;margin:10px 0}
+    ul{color:#d5dfe0;padding-left:1.2rem;margin:10px 0 22px}
+    .launch{margin-top:auto;display:inline-flex;justify-content:center;align-items:center;gap:9px;border-radius:9px;padding:14px 18px;font-weight:800;text-align:center;background:#8ce4b5;color:#102c23}
+    .launch:hover{background:#b4f4d0}
+    .secondary{background:transparent;color:#a6e8c7;border:1px solid #629a87}
+    .secondary:hover{background:#25453e}
+    .small{color:#a7bac1;font-size:.81rem;margin:12px 0 0}
+    .source{margin-top:32px;padding:24px;border-top:1px solid #344550;color:#a7bac1;font-size:.88rem}
+    .source a{text-decoration:underline;text-underline-offset:3px}
+    @media(max-width:670px){.hero{padding:38px 0 25px}.versions{grid-template-columns:1fr}article{padding:20px}}
+  </style>
+</head>
+<body>
+  <main>
+    <header><a href="/arcade/">← Retro Lab</a><a href="/">Places I Went</a></header>
+    <section class="hero">
+      <h1>Ultima IV</h1>
+      <p>Quest of the Avatar. Choose a modern browser remake or a classic-style engine that runs your own original DOS game data.</p>
+    </section>
+    <section class="versions" aria-label="Browser game versions">
+      <article class="featured">
+        <span class="type">Ready to launch · HTML5</span>
+        <h2>Promptima IV</h2>
+        <p>A complete fan remake by Benjamin Marchand, with new pixel art and an updated browser-friendly interface.</p>
+        <ul><li>Open-world adventuring and turn-based battles</li><li>First-person dungeons and virtue-based progression</li><li>Keyboard, mouse and tablet controls</li></ul>
+        <a class="launch" href="https://benjaminmarchand.itch.io/promptima-iv" target="_blank" rel="noopener noreferrer">▶ Play Promptima IV</a>
+        <p class="small">Opens the creator's itch.io page in a new tab. Select “Run game” to start.</p>
+      </article>
+      <article>
+        <span class="type">Classic-style · WebAssembly</span>
+        <h2>Ultima Assist</h2>
+        <p>The xu4 recreation engine compiled for the web by Pat Altimore. Use your own legitimate original DOS game data.</p>
+        <ul><li>Classic game presentation</li><li>Quest checklist, town guides and automap</li><li>Browser-local game data and saved progress</li></ul>
+        <a class="launch secondary" href="https://pataltimore.github.io/ultima-assist/" target="_blank" rel="noopener noreferrer">▶ Open Ultima Assist</a>
+        <p class="small">First visit: select your own <code>ultima4.zip</code>. See the <a href="https://xu4.sourceforge.net/download.html" target="_blank" rel="noopener noreferrer">xu4 data requirements</a>.</p>
+      </article>
+    </section>
+    <footer class="source">Both games are hosted and maintained by their respective creators, not Places I Went. No Ultima game files are hosted here. Ultima belongs to its respective rights holders. <a href="https://github.com/cyberbobjr/promptima4" target="_blank" rel="noopener noreferrer">Promptima source</a> · <a href="https://github.com/PatAltimore/ultima-assist" target="_blank" rel="noopener noreferrer">Ultima Assist source</a>.</footer>
+  </main>
+</body>
+</html>
