@@ -13,8 +13,14 @@
 - Visible score by default in Baby Mode (optional); creative modes also count interactions.
 - No native browser fullscreen requests on iPhone/iPad; optional standalone Home Screen launch.
 
+## Alpha 0.8.0 — Animal Friends levels
+- Complete a level every ten stars; difficulty remains unchanged.
+- Eight-second full-body mascot celebration with clapping, spoken praise, and interactive reactions.
+- Continue automatically to the next level with the cumulative score preserved.
+- Levels are intentionally limited to Animal Friends for now.
+
 ## Next releases
-- 0.8: refine interaction after real-device testing; optional session ending, independent voice control, language selection, calmer presets and local-only family photos.
+- 0.8.x: refine interaction after real-device testing; optional session ending, independent voice control, language selection, calmer presets and local-only family photos.
 - 0.9: words, animal names, colors and everyday objects, Dutch and English.
 - 1.0: matching, sorting and simple puzzles when appropriate.
 - Later: stories, creative activities and possible Talking Bear integration.
