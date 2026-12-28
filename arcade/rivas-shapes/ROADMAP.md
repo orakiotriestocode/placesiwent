@@ -22,6 +22,11 @@
 ## Alpha 0.8.1 — Level thresholds
 - Animal Friends now completes a level every 50 stars (50, 100, 150, …); all other gameplay is unchanged.
 
+## Alpha 0.8.2 — Level music
+- Animal Friends selects a distinct procedural background arrangement per level, with eight original themes and later variations.
+- The background fades out for a gentle festive chime and spoken praise. The next level starts its new arrangement automatically.
+- Music and sound effect preferences remain independent; other play modes retain their existing tunes.
+
 ## Next releases
 - 0.8.x: refine interaction after real-device testing; optional session ending, independent voice control, language selection, calmer presets and local-only family photos.
 - 0.9: words, animal names, colors and everyday objects, Dutch and English.
